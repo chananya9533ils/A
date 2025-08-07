@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Secure Notes</title>
+  <link rel="stylesheet" href="index.css" />
+  <link rel="shortcut icon" href="logo.png" type="image/x-icon" />
+</head>
+<body>
+
+  <!-- 🔐 Header -->
+  <header>
+    <button class="lock-icon" title="Return to home page" type="button" onclick="resetForm()">🔒</button>
+    <div class="title-group">
+      <h1 class="main-title">Secure Notes</h1>
+      <div class="slogan">Secure Today, Safe Tomorrow</div>
+    </div>
+    <button class="dark-toggle" title="Toggle dark mode" type="button">🌙</button>
+  </header>
+
+  <!-- 📢 Message Bar -->
+  <div id="messageBar" class="message-bar" role="alert"></div>
+
+  <!-- 📋 Recent Notes Sidebar -->
+  <aside id="recentNotesPanel" class="recent-notes-panel">
+    <div class="panel-header">
+      <strong>Recent Notes</strong>
+      <button id="closeRecentBtn" type="button" onclick="toggleRecentNotes()">✖</button>
+    </div>
+    <ul id="recentNotesList"></ul>
+  </aside>
+
+  <!-- 📝 Main Content Area -->
+  <main class="container">
+
+    <!-- 💾 Save Note Card -->
+    <section class="card">
+      <h2>Save a New Note</h2>
+
+      <label for="noteId">Note ID:</label>
+      <div class="inline-field">
+        <input type="text" id="noteId" placeholder="e.g. recipe42" />
+        <button type="button" onclick="copyNoteId()" aria-label="Copy Note ID">📋</button>
+      </div>
+
+      <!-- Backup & Restore Buttons -->
+      <div class="button-row" style="margin: 20px 0;">
+        <button type="button" onclick="exportNotes()">📤 Export Notes</button>
+        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importNotes(event)" />
+        <button type="button" onclick="document.getElementById('importFile').click()">📥 Import Notes</button>
+      </div>
+
+      <label for="password">Password (4-digit):</label>
+      <input type="password" id="password" maxlength="4" oninput="checkPasswordStrength()" />
+      <div id="passwordStrength" class="password-strength"></div>
+
+      <div class="checkbox-group">
+        <input type="checkbox" id="requirePin" onchange="togglePinField()" />
+        <label for="requirePin">Require PIN</label>
+      </div>
+
+      <div id="pinContainer" class="optional-field" style="display:none; position: relative;">
+        <label for="pin">PIN (4-digit):</label>
+        <input type="password" id="pin" maxlength="4" />
+        <span class="toggle-visibility" onclick="toggleVisibility('pin')">👁️</span>
+      </div>
+
+      <label for="noteContent">Note Content:</label>
+      <textarea id="noteContent" placeholder="Enter your secure note here..."></textarea>
+
+      <div class="checkbox-group">
+        <input type="checkbox" id="rememberMe" />
+        <label for="rememberMe">Remember on this device</label>
+      </div>
+
+      <div class="checkbox-group">
+        <input type="checkbox" id="rememberOnline" />
+        <label for="rememberOnline">Remember on other devices (save online)</label>
+      </div>
+
+      <!-- 🧠 Memory Aid Options -->
+      <fieldset class="memory-options">
+        <legend><strong>Memory Aid Options:</strong></legend>
+
+        <div>
+          <input type="radio" id="memoryOptionHint" name="memoryAidOption" value="hint" onchange="toggleHintField()" />
+          <label for="memoryOptionHint">Add a password hint</label>
+        </div>
+
+        <div id="hintInputContainer" style="display:none;">
+          <label for="noteIdHint">Hint:</label>
+          <input type="text" id="noteIdHint" maxlength="100" placeholder="e.g. mom's birthday" />
+        </div>
+
+        <div>
+          <input type="radio" id="memoryOptionRecent" name="memoryAidOption" value="recent" checked />
+          <label for="memoryOptionRecent">Save to Recent Notes (on this device)</label>
+        </div>
+
+        <div>
+          <input type="radio" id="memoryOptionNone" name="memoryAidOption" value="none" />
+          <label for="memoryOptionNone">None</label>
+        </div>
+      </fieldset>
+
+      <!-- 💾 Buttons -->
+      <div class="button-row">
+        <button type="button" onclick="saveNote()">Save Note</button>
+        <button type="button" onclick="resetForm()">Reset Form</button>
+        <button type="button" onclick="copyNoteInfo()">Copy Note Info</button>
+      </div>
+    </section>
+
+    <!-- 🔓 Unlock/Edit/Delete Card -->
+    <section class="card">
+      <h2>Unlock/Edit/Delete Note</h2>
+
+      <label for="unlockNoteId">Note ID:</label>
+      <input type="text" id="unlockNoteId" />
+
+      <label for="unlockPassword">Password:</label>
+      <input type="password" id="unlockPassword" maxlength="4" />
+
+      <div class="checkbox-group">
+        <input type="checkbox" id="unlockUsePin" onchange="document.getElementById('pinInputGroup').style.display = this.checked ? 'block' : 'none'" />
+        <label for="unlockUsePin">Use PIN</label>
+      </div>
+
+      <div id="pinInputGroup" style="display:none; position: relative;">
+        <label for="unlockPin">PIN:</label>
+        <input type="password" id="unlockPin" maxlength="4" />
+        <span class="toggle-visibility" onclick="toggleVisibility('unlockPin')">👁️</span>
+      </div>
+
+      <label for="unlockedNote">Unlocked Note:</label>
+      <textarea id="unlockedNote" readonly></textarea>
+
+      <div class="checkbox-group">
+        <input type="checkbox" id="editToggle" onchange="toggleEdit()" />
+        <label for="editToggle">Enable Editing</label>
+      </div>
+
+      <button type="button" onclick="copyUnlockedNote()">📋 Copy Note Content</button>
+
+      <!-- 🔓 Unlock / ✏️ Edit / 🗑️ Delete -->
+      <div class="button-row">
+        <button type="button" onclick="unlockNote()">Unlock</button>
+        <button type="button" onclick="editNote()">Update</button>
+        <button type="button" onclick="deleteNote()">Delete</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 📋 Recent Notes Toggle -->
+  <button id="toggleRecentNotesBtn" type="button" onclick="toggleRecentNotes()">📋 Recent Notes</button>
+
+  <!-- 🔚 Footer -->
+  <footer>
+    <button onclick="clearAllNotes()">🧹 Clear All Notes</button>
+  </footer>
+
+  <!-- 📜 JavaScript Link -->
+  <script src="index.js"></script>
+</body>
+</html>
